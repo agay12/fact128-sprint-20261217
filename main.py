@@ -2,7 +2,10 @@ import os
 from math import isqrt, gcd
 
 SMALL = [p for p in range(2, 1000)
-           if all(p % q for q in range(2, 32) if q * q <= p)]
+         if all(p % q for q in range(2, 32) if q * q <= p)]
+
+MR_BIG = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
+
 
 def is_prime(n):
     if n < 2:
@@ -15,9 +18,12 @@ def is_prime(n):
     while d % 2 == 0:
         d //= 2
         s += 1
-    for a in (2, 325, 9375, 28178, 450775, 9780504, 1795265022):
-        if a % n == 0:
-            continue
+    # trial division removed factors below 1000, so n has no factor < 1000:
+    # below 10^6 it must be prime, below 4.8e9 three bases suffice.
+    if n < 1000000:
+        return True
+    bases = (2, 7, 61) if n < 4759123141 else MR_BIG
+    for a in bases:
         x = pow(a, d, n)
         if x == 1 or x == n - 1:
             continue
@@ -28,6 +34,7 @@ def is_prime(n):
         else:
             return False
     return True
+
 
 def pollard_brent(n):
     if n % 2 == 0:
@@ -63,6 +70,7 @@ def pollard_brent(n):
         else:
             return g
 
+
 def factor(n, out):
     for p in SMALL:
         if p * p > n:
@@ -89,6 +97,7 @@ def factor(n, out):
         stack.append(d)
         stack.append(m // d)
 
+
 def main():
     ind = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
     outd = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
@@ -112,5 +121,6 @@ def main():
         res.append(s)
     with open(os.path.join(outd, name), "w") as f:
         f.write("\n".join(res) + "\n")
+
 
 main()
