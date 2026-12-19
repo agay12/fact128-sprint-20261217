@@ -119,7 +119,8 @@ def main():
         s = " ".join(map(str, fac))
         cache[x] = s
         res.append(s)
-    with open(os.path.join(outd, name), "w") as f:
+    out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
+    with open(os.path.join(outd, out_name), "w") as f:
         f.write("\n".join(res) + "\n")
 
 
